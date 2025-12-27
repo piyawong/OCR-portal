@@ -8,6 +8,8 @@ import { Readable } from 'stream';
 export class StorageService implements OnModuleInit {
   private minioClient: Minio.Client;
   private bucketName: string;
+  private publicEndpoint: string;
+  private publicPort: number;
 
   constructor(private readonly configService: ConfigService) {
     this.minioClient = new Minio.Client({
@@ -18,6 +20,8 @@ export class StorageService implements OnModuleInit {
       secretKey: this.configService.get('MINIO_SECRET_KEY', 'minioadmin123'),
     });
     this.bucketName = this.configService.get('MINIO_BUCKET', 'documents');
+    this.publicEndpoint = this.configService.get('MINIO_PUBLIC_ENDPOINT', 'localhost');
+    this.publicPort = parseInt(this.configService.get('MINIO_PUBLIC_PORT', '9000'));
   }
 
   async onModuleInit() {
@@ -53,7 +57,15 @@ export class StorageService implements OnModuleInit {
 
   async getPresignedUrl(objectName: string): Promise<string> {
     // URL valid for 1 hour
-    return this.minioClient.presignedGetObject(this.bucketName, objectName, 3600);
+    const url = await this.minioClient.presignedGetObject(this.bucketName, objectName, 3600);
+
+    // Replace internal endpoint with public endpoint for browser access
+    const internalEndpoint = this.configService.get('MINIO_ENDPOINT', 'localhost');
+    const internalPort = this.configService.get('MINIO_PORT', '9000');
+    return url.replace(
+      `http://${internalEndpoint}:${internalPort}`,
+      `http://${this.publicEndpoint}:${this.publicPort}`
+    );
   }
 
   async getFileStream(objectName: string): Promise<Readable> {

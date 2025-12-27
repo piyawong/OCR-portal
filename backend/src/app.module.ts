@@ -1,15 +1,15 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AssociationModule } from './modules/association/association.module';
-import { DocumentModule } from './modules/document/document.module';
 import { StorageModule } from './modules/storage/storage.module';
+import { OrganizationModule } from './modules/organization/organization.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['.env.dev', '.env'],
+      // Ignore .env files - rely on environment variables from docker-compose
+      ignoreEnvFile: true,
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
@@ -26,9 +26,8 @@ import { StorageModule } from './modules/storage/storage.module';
       }),
       inject: [ConfigService],
     }),
-    AssociationModule,
-    DocumentModule,
     StorageModule,
+    OrganizationModule,
   ],
 })
 export class AppModule {}
