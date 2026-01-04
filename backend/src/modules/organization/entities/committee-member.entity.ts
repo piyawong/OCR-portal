@@ -32,6 +32,9 @@ export class CommitteeMember {
   @Column({ type: 'int', default: 0 })
   sortOrder: number;
 
+  @Column({ type: 'date', nullable: true })
+  appointmentDate: Date;
+
   @ManyToOne(() => Organization, (organization) => organization.committeeMembers, {
     onDelete: 'CASCADE',
   })

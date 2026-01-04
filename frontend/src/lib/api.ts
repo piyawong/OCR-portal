@@ -53,6 +53,7 @@ export interface CharterSection {
   number: string;
   title: string;
   sortOrder: number;
+  memberTermDuration?: number;
   articles: CharterArticle[];
 }
 
@@ -74,6 +75,7 @@ export interface CommitteeMember {
   phone?: string;
   position?: string;
   sortOrder: number;
+  appointmentDate?: string;
 }
 
 export interface MetadataDoc {
@@ -204,6 +206,7 @@ export interface CreateCharterSectionInput {
   number: string;
   title: string;
   sortOrder?: number;
+  memberTermDuration?: number;
 }
 
 export async function createCharterSection(organizationId: string, data: CreateCharterSectionInput): Promise<CharterSection> {
@@ -282,6 +285,7 @@ export interface CreateCommitteeMemberInput {
   phone?: string;
   position?: string;
   sortOrder?: number;
+  appointmentDate?: string;
 }
 
 export async function createCommitteeMember(organizationId: string, data: CreateCommitteeMemberInput): Promise<CommitteeMember> {

@@ -80,6 +80,10 @@ export class CreateCharterSectionDto {
   @IsOptional()
   sortOrder?: number;
 
+  @IsNumber()
+  @IsOptional()
+  memberTermDuration?: number;
+
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateCharterArticleDto)
@@ -132,6 +136,10 @@ export class CreateCommitteeMemberDto {
   @IsNumber()
   @IsOptional()
   sortOrder?: number;
+
+  @IsDateString()
+  @IsOptional()
+  appointmentDate?: string;
 }
 
 export class UpdateCommitteeMemberDto extends PartialType(CreateCommitteeMemberDto) {}

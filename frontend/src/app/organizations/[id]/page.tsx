@@ -42,6 +42,47 @@ import {
 } from '@/lib/api';
 import { useAdmin } from '@/lib/admin-context';
 
+// Helper function to format date in Thai format
+function formatThaiDate(dateString?: string): string {
+  if (!dateString) return '-';
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString('th-TH', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+// Helper function to calculate member status based on appointmentDate and memberTermDuration
+function getMemberStatus(
+  appointmentDate?: string,
+  memberTermDuration?: number
+): { isActive: boolean; label: string; expiryDate?: Date } {
+  if (!appointmentDate) {
+    return { isActive: true, label: 'ไม่ระบุ' };
+  }
+
+  const startDate = new Date(appointmentDate);
+  if (isNaN(startDate.getTime())) {
+    return { isActive: true, label: 'ไม่ระบุ' };
+  }
+
+  // Default term duration is 4 years if not specified
+  const termYears = memberTermDuration || 4;
+  const expiryDate = new Date(startDate);
+  expiryDate.setFullYear(expiryDate.getFullYear() + termYears);
+
+  const now = new Date();
+  const isActive = now <= expiryDate;
+
+  return {
+    isActive,
+    label: isActive ? 'ดำรงตำแหน่ง' : 'หมดวาระ',
+    expiryDate,
+  };
+}
+
 // Helper function to parse content and separate main content from sub-items
 function parseArticleContent(content: string): { mainContent: string; subItems: { number: string; content: string }[] } {
   const lines = content.split('\n');
@@ -636,6 +677,15 @@ export default function OrganizationDetailPage() {
         {/* Committee Tab */}
         {activeTab === 'committee' && isFoundation && (
           <div className="bg-white rounded-lg border border-gray-200">
+            {/* Term Duration Info */}
+            <div className="px-4 py-3 border-b border-gray-200 bg-gray-50">
+              <span className="text-sm text-gray-600">
+                วาระการดำรงตำแหน่ง:{' '}
+                <span className="font-medium text-gray-900">
+                  {organization.charterSections?.find(s => s.memberTermDuration)?.memberTermDuration || 4} ปี
+                </span>
+              </span>
+            </div>
             {organization.committeeMembers?.length === 0 ? (
               <div className="text-center py-16">
                 <Users className="h-10 w-10 mx-auto text-gray-300 mb-3" />
@@ -651,18 +701,44 @@ export default function OrganizationDetailPage() {
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">ที่อยู่</th>
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">เบอร์โทร</th>
                       <th className="text-left py-3 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">ตำแหน่ง</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">วันที่รับตำแหน่ง</th>
+                      <th className="text-left py-3 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">สถานะ</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {organization.committeeMembers?.map((member, index) => (
-                      <tr key={member.id} className="hover:bg-gray-50">
-                        <td className="py-3 px-4 text-sm text-gray-500">{index + 1}</td>
-                        <td className="py-3 px-4 text-sm font-medium text-gray-900">{member.name || '-'}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600">{member.address || '-'}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600">{member.phone || '-'}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600">{member.position || '-'}</td>
-                      </tr>
-                    ))}
+                    {organization.committeeMembers?.map((member, index) => {
+                      // Get memberTermDuration from first charter section that has it, or default to 4
+                      const termDuration = organization.charterSections?.find(s => s.memberTermDuration)?.memberTermDuration || 4;
+                      const status = getMemberStatus(member.appointmentDate, termDuration);
+
+                      return (
+                        <tr key={member.id} className="hover:bg-gray-50">
+                          <td className="py-3 px-4 text-sm text-gray-500">{index + 1}</td>
+                          <td className="py-3 px-4 text-sm font-medium text-gray-900">{member.name || '-'}</td>
+                          <td className="py-3 px-4 text-sm text-gray-600">{member.address || '-'}</td>
+                          <td className="py-3 px-4 text-sm text-gray-600">{member.phone || '-'}</td>
+                          <td className="py-3 px-4 text-sm text-gray-600">{member.position || '-'}</td>
+                          <td className="py-3 px-4 text-sm text-gray-600">{formatThaiDate(member.appointmentDate)}</td>
+                          <td className="py-3 px-4">
+                            <div className="relative group inline-block">
+                              <div
+                                className={`w-3 h-3 rounded-full cursor-help ${
+                                  status.label === 'ไม่ระบุ'
+                                    ? 'bg-gray-400'
+                                    : status.isActive
+                                      ? 'bg-green-500'
+                                      : 'bg-red-500'
+                                }`}
+                              />
+                              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs font-medium text-white bg-gray-900 rounded whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                                {status.label}
+                                <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

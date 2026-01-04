@@ -29,3 +29,11 @@
 - Backend auto-seeds sample data on startup via `OrganizationService.onModuleInit()`
 - Frontend routes changed: `/foundations/*` → `/organizations/*`
 - API endpoints changed: `/foundations/*`, `/associations/*` → `/organizations/*`
+
+### 2025-01-04 - Add new fields to charter_sections and committee_members
+- [x] Add `memberTermDuration` (number) to charter_sections - วาระการดำรงตำแหน่งกรรมการ (ปี)
+- [x] Add `appointmentDate` (date) to committee_members - วันที่แต่งตั้ง
+- [x] Update DTOs, entities, and API.md documentation
+- [x] Update frontend api.ts types (CharterSection, CommitteeMember)
+- [x] Add "วันที่รับตำแหน่ง" and "สถานะ" columns to committee members table UI
+- [x] Status calculation: appointmentDate + memberTermDuration (default 4 years) vs current date

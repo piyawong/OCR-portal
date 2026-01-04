@@ -82,6 +82,7 @@ organizations (1) ──────┬────── (N) organization_docum
 | `number` | VARCHAR(20) | NO | เลขหมวด เช่น "๑", "๒" |
 | `title` | VARCHAR(255) | NO | ชื่อหมวด เช่น "ชื่อและสำนักงาน" |
 | `sort_order` | INT | NO | ลำดับการแสดงผล (default: 0) |
+| `member_term_duration` | INT | YES | วาระการดำรงตำแหน่งกรรมการ (ปี) |
 | `created_at` | TIMESTAMP | NO | วันที่สร้าง |
 | `updated_at` | TIMESTAMP | NO | วันที่แก้ไขล่าสุด |
 
@@ -113,6 +114,7 @@ organizations (1) ──────┬────── (N) organization_docum
 | `phone` | VARCHAR(50) | YES | เบอร์โทรศัพท์ |
 | `position` | VARCHAR(100) | YES | ตำแหน่ง เช่น "ประธานกรรมการ" |
 | `sort_order` | INT | NO | ลำดับการแสดงผล (default: 0) |
+| `appointment_date` | DATE | YES | วันที่แต่งตั้ง |
 | `created_at` | TIMESTAMP | NO | วันที่สร้าง |
 | `updated_at` | TIMESTAMP | NO | วันที่แก้ไขล่าสุด |
 
@@ -751,9 +753,17 @@ Content-Type: application/json
 {
   "number": "๑",
   "title": "ชื่อ เครื่องหมายและสำนักงาน",
-  "sortOrder": 1
+  "sortOrder": 1,
+  "memberTermDuration": 4
 }
 ```
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `number` | string | ✓ | เลขหมวด เช่น "๑", "๒" |
+| `title` | string | ✓ | ชื่อหมวด |
+| `sortOrder` | number | - | ลำดับการแสดงผล |
+| `memberTermDuration` | number | - | วาระการดำรงตำแหน่งกรรมการ (ปี) |
 
 ## Create Article
 
@@ -797,9 +807,19 @@ Content-Type: application/json
   "position": "ประธานกรรมการ",
   "address": "123 ถ.ทดสอบ",
   "phone": "081-111-1111",
-  "sortOrder": 1
+  "sortOrder": 1,
+  "appointmentDate": "2025-01-15"
 }
 ```
+
+| Field | Type | Required | Description |
+|-------|------|:--------:|-------------|
+| `name` | string | ✓ | ชื่อ-นามสกุล |
+| `position` | string | - | ตำแหน่ง เช่น "ประธานกรรมการ" |
+| `address` | string | - | ที่อยู่ |
+| `phone` | string | - | เบอร์โทรศัพท์ |
+| `sortOrder` | number | - | ลำดับการแสดงผล |
+| `appointmentDate` | string (ISO date) | - | วันที่แต่งตั้ง (format: YYYY-MM-DD) |
 
 ## Update Member
 

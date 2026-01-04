@@ -28,6 +28,9 @@ export class CharterSection {
   @Column({ type: 'int', default: 0 })
   sortOrder: number;
 
+  @Column({ type: 'int', nullable: true })
+  memberTermDuration: number;
+
   @ManyToOne(() => Organization, (organization) => organization.charterSections, {
     onDelete: 'CASCADE',
   })
